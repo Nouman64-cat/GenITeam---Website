@@ -289,7 +289,7 @@
             <div class="block lg:grid grid-cols-12 items-center gap-8">
               <!-- Left Side Image -->
               <div
-                class="col-span-12 lg:col-span-6 flex flex-col items-start gap-3"
+                class="col-span-12 lg:col-span-7 flex flex-col items-start gap-3"
               >
                 <h2
                   class="text-[#f4f6f9] font-semibold text-[20px] md:text-[42px] md:leading-[50px] 2xl:text-[65px] 2xl:leading-[100px] poppins-font"
@@ -331,7 +331,7 @@
 
               <!-- Right Side Text -->
               <div
-                class="heroimg hidden lg:block xl:col-span- flex justify-center"
+                class="heroimg hidden lg:block xl:col-span-5 flex justify-center"
               >
                 <div
                   class="absolute top-2/1 right-1/2 translate-x-1/2 -translate-y-1/2 right-[18%]"
@@ -1792,12 +1792,19 @@
                         class="grid grid-cols-1 md:grid-cols-1 gap-6 px-4 md:pl-10"
                       >
                         <div class="col-span-1">
-                          <div class="alert-success" style="display: none">
+                          <div
+                            class="alert-success form-feedback"
+                            style="display: none"
+                            role="status"
+                            aria-live="polite"
+                          >
                             Message Sent Successfully!
                           </div>
                           <div
-                            class="error"
-                            style="display: none; color: red"
+                            class="error form-feedback"
+                            style="display: none"
+                            role="alert"
+                            aria-live="assertive"
                           ></div>
                         </div>
                         <div class="col-span-1">
@@ -1805,7 +1812,7 @@
                             id="name"
                             class="w-full bg-white !text-black text-md xl:text-xl placeholder-[#7A7B7D] placeholder-[#7A7B7D] placeholder:text-md md:placeholder:text-lg xl:placeholder:text-2xl placeholder:font-medium border border-[#F4F6F9] rounded-lg px-3 py-4 xl:px-10 xl:py-8 text-white roboto-font text-sm"
                             type="text"
-                            placeholder="Full Name*"
+                            placeholder="Full Name *"
                             required
                           />
                         </div>
@@ -1814,7 +1821,7 @@
                             id="email"
                             class="w-full bg-white !text-black text-md xl:text-xl placeholder-[#7A7B7D] placeholder-[#7A7B7D] placeholder:text-md md:placeholder:text-lg xl:placeholder:text-2xl placeholder:font-medium border border-[#F4F6F9] rounded-lg px-3 py-4 xl:px-10 xl:py-8 text-white roboto-font text-sm"
                             type="email"
-                            placeholder="Email Address*"
+                            placeholder="Email Address *"
                             required
                           />
                         </div>
@@ -1831,7 +1838,7 @@
                           <textarea
                             id="text"
                             class="w-full bg-white !text-black text-md xl:text-xl placeholder-[#7A7B7D] placeholder-[#7A7B7D] placeholder:text-md md:placeholder:text-lg xl:placeholder:text-2xl placeholder:font-medium border border-[#F4F6F9] rounded-lg px-3 py-4 xl:px-10 xl:py-8 text-white roboto-font text-sm h-[160px] md:h-[150px]"
-                            placeholder="Your Message*"
+                            placeholder="Your Message *"
                             required
                           ></textarea>
                         </div>
@@ -1842,9 +1849,14 @@
                         <button
                           type="submit"
                           id="submit1"
-                          class="bg-white text-[#000f19] font-bold roboto-font text-sm xl:text-[16px] 2xl:text-[28px] px-7 xl:px-[80px] font-bold py-4 xl:py-8 rounded-[10px] hover:bg-[#e5e7eb] transition"
+                          class="bg-white text-[#000f19] font-bold roboto-font text-sm xl:text-[16px] 2xl:text-[28px] px-7 xl:px-[80px] font-bold py-4 xl:py-8 rounded-[10px] hover:bg-[#e5e7eb] transition flex items-center justify-center gap-3"
                         >
-                          Get a Free Quote
+                          <span
+                            id="submit1-loader"
+                            class="button-loader hidden"
+                            aria-hidden="true"
+                          ></span>
+                          <span id="submit1-label">Get a Free Quote</span>
                         </button>
                       </div>
                     </form>
@@ -2049,16 +2061,6 @@
     <!-- AOS -->
     <script src="./js/custom2.js"></script>
     <script src="./js/index.js"></script>
-    <script type="text/javascript">
-      $.get(
-        "https://ipinfo.io/",
-        function (response) {
-          //alert(response.country);
-          localStorage.setItem("country", response.country);
-        },
-        "jsonp"
-      );
-    </script>
     <script>
       function gtag_report_conversion(url) {
         var callback = function () {

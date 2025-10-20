@@ -2,64 +2,52 @@
 /*  Contact Form Section
 /*----------------------------------------------------*/
 $("#contact").submit(function (e) {
-  $("#submit1").prop("disabled", true);
-  document.getElementById("submit1").style.pointerEvents = "none";
+  var $submitButton = $("#submit1");
+  var submitButtonEl = document.getElementById("submit1");
+  var $submitLoader = $("#submit1-loader");
+  var $submitLabel = $("#submit1-label");
+  var originalSubmitText = $submitLabel.length
+    ? $submitLabel.text()
+    : "Get a Free Quote";
 
-  var $successAlert = $(".alert-success");
-  var $errorAlert = $(".error");
-  var defaultSuccessMessage = $successAlert.text();
-  var genericErrorMessage = "We couldn't submit your request. Please try again.";
-  function clearStatus() {
-    $successAlert.stop(true, true).hide().text(defaultSuccessMessage);
-    $errorAlert.stop(true, true).hide().text("");
+  function showLoader() {
+    if ($submitLoader.length) $submitLoader.removeClass("hidden");
+    if ($submitLabel.length) $submitLabel.text("Submitting...");
+    $submitButton.attr("aria-busy", "true");
   }
 
-  function showSuccess(message) {
-    clearStatus();
-    $successAlert.text(message || defaultSuccessMessage);
-    $successAlert.fadeIn(1000).delay(3000).fadeOut(1000);
+  function hideLoader() {
+    if ($submitLoader.length) $submitLoader.addClass("hidden");
+    if ($submitLabel.length) $submitLabel.text(originalSubmitText);
+    $submitButton.removeAttr("aria-busy");
   }
 
-  function showError(message) {
-    clearStatus();
-    var safeMessage = message || genericErrorMessage;
-    $errorAlert.text(safeMessage);
-    $errorAlert.fadeIn(1000).delay(5000).fadeOut(1000);
+  function disableSubmit() {
+    $submitButton.prop("disabled", true);
+    if (submitButtonEl) submitButtonEl.style.pointerEvents = "none";
+    showLoader();
   }
 
   function enableSubmit() {
-    document.getElementById("submit1").style.pointerEvents = "all";
-    $("#submit1").prop("disabled", false);
+    hideLoader();
+    if (submitButtonEl) submitButtonEl.style.pointerEvents = "all";
+    $submitButton.prop("disabled", false);
   }
+
+  disableSubmit();
 
   function resetFormFields() {
-    var contactForm = document.getElementById("contact");
-    if (contactForm && typeof contactForm.reset === "function") {
-      contactForm.reset();
-    }
-    var nameField = document.getElementById("name");
-    if (nameField) nameField.value = "";
-    var emailField = document.getElementById("email");
-    if (emailField) emailField.value = "";
-    var phoneField = document.getElementById("phone");
-    if (phoneField) phoneField.value = "";
-    var messageField = document.getElementById("text");
-    if (messageField) messageField.value = "";
+    var nameEl = document.getElementById("name");
+    if (nameEl) nameEl.value = "";
+    var emailEl = document.getElementById("email");
+    if (emailEl) emailEl.value = "";
+    var phoneEl = document.getElementById("phone");
+    if (phoneEl) phoneEl.value = "";
+    var messageEl = document.getElementById("text");
+    if (messageEl) messageEl.value = "";
+    var subjectEl = document.getElementById("subject");
+    if (subjectEl) subjectEl.value = "";
   }
-
-  function handleSuccess(message) {
-    showSuccess(message);
-    resetFormFields();
-    enableSubmit();
-  }
-
-  function handleFailure(message) {
-    showError(message);
-    enableSubmit();
-  }
-
-  clearStatus();
-
   var name = $("#name").val();
   var email = $("#email").val();
   var phone = $("#phone").val();
@@ -125,10 +113,7 @@ $("#contact").submit(function (e) {
         phone +
         "message=" +
         text,
-      error: function () {
-        console.error("Primary contact submission failed");
-        handleFailure(genericErrorMessage);
-      },
+
       success: function (response) {
         if (response.message === "Qualified") {
           $.ajax({
@@ -155,14 +140,18 @@ $("#contact").submit(function (e) {
               ga_calling("Quote Message", response.message + "---" + gatext);
               gtag_report_conversion("https://www.geniteam.com/aiservices/");
 
-              handleSuccess();
+              $(".alert-success").fadeIn(1000).delay(3000).fadeOut(1000);
+              resetFormFields();
+              enableSubmit();
             },
             success: function (data) {
               ga_calling("Quote Request", dataString);
               ga_calling("Quote Message", response.message + "---" + gatext);
 
               gtag_report_conversion("https://www.geniteam.com/aiservices/");
-              handleSuccess();
+              $(".alert-success").fadeIn(1000).delay(3000).fadeOut(1000);
+              resetFormFields();
+              enableSubmit();
             },
           });
         } else {
@@ -188,13 +177,17 @@ $("#contact").submit(function (e) {
               ga_calling("Quote Request", dataString);
               ga_calling("Quote Message", response.message + "---" + gatext);
 
-              handleSuccess();
+              $(".alert-success").fadeIn(1000).delay(3000).fadeOut(1000);
+              resetFormFields();
+              enableSubmit();
             },
             success: function (data) {
               ga_calling("Quote Request", dataString);
               ga_calling("Quote Message", response.message + "---" + gatext);
 
-              handleSuccess();
+              $(".alert-success").fadeIn(1000).delay(3000).fadeOut(1000);
+              resetFormFields();
+              enableSubmit();
             },
           });
         }
@@ -203,20 +196,21 @@ $("#contact").submit(function (e) {
   } else {
     $(".loading-mask").hide();
 
-    var validationMessage = "";
+    //email validation error
     if (!isValidEmail(email))
-      validationMessage = "Please enter valid email address";
+      $(".error").html("Please enter valid email address");
+    else if (0) $(".error").html("Please enter valid Phone Number");
     else if (text.length < 10)
-      validationMessage = "Message text should be at least 10 characters";
+      $(".error").html("Message text should be at least 10 characters");
     else if (name.length <= 1)
-      validationMessage = "Name should be at least of 2 characters";
+      $(".error").html("Name should be at least of 2 characters");
 
-    handleFailure(validationMessage || genericErrorMessage);
+    $(".error").fadeIn(1000).delay(5000).fadeOut(1000);
+    enableSubmit();
   }
 
   setTimeout(function () {
-    $("#submit1").prop("disabled", false);
-    document.getElementById("submit1").style.pointerEvents = "all";
+    enableSubmit();
   }, 5000);
 
   return false;
@@ -280,115 +274,78 @@ function EventOnLoad() {
 }
 function ga_calling(type, data) {
   var page_url = $(location).attr("href"); //"http://games.geniteam.com"
-  ga("send", "event", "gamedevagency", type, page_url + " - " + data, 1);
-  // if (type !== "JS Submit Pressed" || type !== "Quote Request"){
-  gtag("event", "gamedevagency", {
-    event_category: type,
-    event_label: data,
-  });
-  // }
+  if (typeof window.ga === "function") {
+    window.ga("send", "event", "gamedevagency", type, page_url + " - " + data, 1);
+  }
+  if (typeof window.gtag === "function") {
+    window.gtag("event", "gamedevagency", {
+      event_category: type,
+      event_label: data,
+    });
+  }
 }
 
 function ga4_calling(type, data) {
-  gtag("event", "gamedevagency", {
-    event_category: type,
-    event_label: data,
-  });
+  if (typeof window.gtag === "function") {
+    window.gtag("event", "gamedevagency", {
+      event_category: type,
+      event_label: data,
+    });
+  }
 }
 
 /* For Scroll to specific Section */
 
+var evt_show_1 = true;
+var evt_show_2 = true;
+var evt_show_3 = true;
+var evt_show_4 = true;
+var evt_show_5 = true;
+var evt_show_6 = true;
+var evt_show_7 = true;
+var evt_show_caseStudies = true;
 var enabledScrollEvent = true;
 
-var sectionEventConfigs = [
-  { selector: "#header", message: "Start Showing: 1. Header", fired: false },
-  {
-    selector: "#clients",
-    message: "Start Showing: 2. Our Trusted Clients",
-    fired: false,
-  },
-  {
-    selector: "#whywork",
-    message: "Start Showing: 3. Why Work With Us",
-    fired: false,
-  },
-  {
-    selector: "#casestudy",
-    message: "Start Showing: 4. Our Case Studies",
-    fired: false,
-  },
-  {
-    selector: "#industries",
-    message: "Start Showing: 5. Industries We Serve",
-    fired: false,
-  },
-  {
-    selector: "#requestquote",
-    message: "Start Showing: 6. Contact Us",
-    fired: false,
-  },
-  { selector: "#footer", message: "Start Showing: 7. Footer", fired: false },
-];
-
-function fireSectionEvent(config) {
-  if (config.fired || enabledScrollEvent === false) return;
-  ga_calling(config.message, "");
-  config.fired = true;
-}
-
-if ("IntersectionObserver" in window) {
-  var observer = new IntersectionObserver(
-    function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting && entry.target.__sectionEventConfig) {
-          fireSectionEvent(entry.target.__sectionEventConfig);
-          if (entry.target.__sectionEventConfig.fired) {
-            observer.unobserve(entry.target);
-          }
-        }
-      });
-    },
-    { threshold: 0.25 }
-  );
-
-  sectionEventConfigs.forEach(function (config) {
-    var element = document.querySelector(config.selector);
-    if (element) {
-      element.__sectionEventConfig = config;
-      observer.observe(element);
-    }
-  });
-} else if (typeof jQuery !== "undefined" && jQuery.fn && jQuery.fn.appear) {
-  sectionEventConfigs.forEach(function (config) {
-    var $el = jQuery(config.selector);
-    if ($el.length) {
-      $el.appear(function () {
-        fireSectionEvent(config);
-      });
-    }
-  });
-} else {
-  // Simple fallback for environments without IntersectionObserver or appear.js
-  var fallbackHandler = function () {
-    sectionEventConfigs.forEach(function (config) {
-      if (config.fired) return;
-      var el = document.querySelector(config.selector);
-      if (!el) return;
-      var rect = el.getBoundingClientRect();
-      var inView =
-        rect.top < window.innerHeight * 0.75 &&
-        rect.bottom > window.innerHeight * 0.25;
-      if (inView) {
-        fireSectionEvent(config);
-      }
-    });
-  };
-
-  window.addEventListener("scroll", fallbackHandler, { passive: true });
-  window.addEventListener("load", fallbackHandler);
-  window.addEventListener("resize", fallbackHandler);
-  fallbackHandler();
-}
+$("#header").appear(function () {
+  if (evt_show_1 == true && enabledScrollEvent == true)
+    ga_calling("Start Showing: 1. Header", "");
+  evt_show_1 = false;
+});
+$("#clients").appear(function () {
+  if (evt_show_2 == true && enabledScrollEvent == true)
+    ga_calling("Start Showing: 2. Our Trusted Clients", "");
+  evt_show_2 = false;
+});
+$("#whywork").appear(function () {
+  if (evt_show_3 == true && enabledScrollEvent == true)
+    ga_calling("Start Showing: 3. Why Work With Us", "");
+  evt_show_3 = false;
+});
+$("#casestudyk").appear(function () {
+  if (evt_show_5 == true && enabledScrollEvent == true)
+    ga_calling("Start Showing: 4. Our Case Studies", "");
+  evt_show_5 = false;
+});
+$("#casestudy").appear(function () {
+  if (evt_show_caseStudies == true && enabledScrollEvent == true)
+    ga_calling("Start Showing: 4. Our Case Studies", "");
+  evt_show_caseStudies = false;
+});
+$("#industries").appear(function () {
+  if (evt_show_4 == true && enabledScrollEvent == true)
+    ga_calling("Start Showing: 5. Industries We Serve", "");
+  evt_show_4 = false;
+});
+$("#requestquote").appear(function () {
+  if (evt_show_6 == true && enabledScrollEvent == true)
+    ga_calling("Start Showing: 6. Contact Us", "");
+  evt_show_6 = false;
+});
+$("#footer").appear(function () {
+  if (evt_show_7 == true && enabledScrollEvent == true)
+    ga_calling("Start Showing: 7. Footer", "");
+  evt_show_7 = false;
+});
 
 /*
 function tp_link(data){

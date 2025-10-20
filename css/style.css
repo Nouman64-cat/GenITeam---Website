@@ -19,6 +19,45 @@ a {
   text-decoration: none;
 }
 
+.form-feedback {
+  display: none;
+  padding: 14px 18px;
+  border-radius: 10px;
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+.alert-success {
+  background: rgba(91, 231, 173, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34d399;
+}
+
+.error {
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #f87171;
+}
+
+.button-loader {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 2px solid rgba(0, 15, 25, 0.25);
+  border-top-color: #000f19;
+  animation: buttonSpin 0.75s linear infinite;
+}
+
+@keyframes buttonSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* font-utilities-starts */
 .robot-font {
   font-family: "Roboto", sans-serif !important;
@@ -33,6 +72,7 @@ a {
 html {
   scroll-behavior: smooth;
 }
+
 
 .client-section {
   display: flex;
@@ -86,6 +126,7 @@ html {
   transition: fill 0.3s ease;
 }
 
+
 .border-box-demo {
   background: url("../images-e/partners/partnerbg.png");
   background-repeat: no-repeat;
@@ -113,10 +154,10 @@ html {
     50% {
       transform: translateY(-30px);
     }
-}
+  }
 }
 /* image top/down animation ends */
-@media (max-width: 1540px) {
+@media (min-width: 1280px) and (max-width: 1540px) {
   .nav-sec {
     display: block !important;
   }
@@ -148,11 +189,11 @@ html {
   }
   .hero-section h2 {
     font-size: 50px !important;
-    line-height: 60px !important;
+    line-height: 80px !important;
   }
   .hero-section p {
-    font-size: 20px !important;
-    line-height: 30px !important;
+    font-size: 32px !important;
+    line-height: 41px !important;
   }
   .hero-section button {
     font-size: 18px !important;
@@ -163,7 +204,7 @@ html {
   }
 
   .heroimg img {
-    width: 790px;
+    width: 639px;
     height: auto;
   }
   .whywork-sec h2 {
@@ -368,8 +409,8 @@ html {
     font-size: 40px !important;
   }
   .ready-card h6 {
-    font-size: 40px !important;
-    line-height: 40px !important;
+    font-size: 90px !important;
+    line-height: 88px !important;
   }
   .ready-card p {
     font-size: 20px !important;
@@ -389,26 +430,11 @@ html {
   .client-row {
     gap: 1rem !important;
   }
-  .heroimg {
-    width: auto !important;
-    height: auto !important;
-  }
-  .heroimg-position {
-    right: 7%;
-  }
   .heroimg img,
+  .heroimg .read-img,
   .hero-figure {
-    width: min(100%, clamp(680px, 55vw, 980px)) !important;
+    width: min(100%, clamp(760px, 62vw, 1100px)) !important;
     height: auto !important;
-  }
-}
-@media (max-width: 1279px) {
-  /* Restore mobile toggle visibility hidden by wider breakpoint overrides */
-  .nav-sec {
-    display: none !important;
-  }
-  .menubtn-outer {
-    display: block !important;
   }
 }
 @media (max-width: 1538px) {
